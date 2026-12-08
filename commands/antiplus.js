@@ -1,85 +1,12 @@
-'use strict';
-/** Privacy-respecting anti-delete notices and view-once arrival notifications. */
-const U = require('../lib/util');
-const { UserError, bold } = U;
+/* (c) DECAN KONNECT - Lenny. All rights reserved. */
+"use strict";var m=Object.defineProperty;var g=(r,d)=>m(r,"name",{value:d,configurable:!0});const U=require("../lib/util"),{UserError,bold}=U;module.exports=({def:r,hooks:d})=>{g((e,a,n,o,l)=>r(e,{cat:"whatsapp",owner:!0,usage:`${e} on|off`,desc:n},async s=>{const i=(s.argv[0]||"").toLowerCase();if(!["on","off"].includes(i))return s.reply(`${e} is *${s.get(a,!1)?"ON":"OFF"}*. Use *${s.var("PREFIX")}${e} on|off*.`,{title:e});s.set(a,i==="on"),await s.reply(i==="on"?o:l,{title:e})}),"toggle")("antidelete","antidelete","Get a private notice with the text and media of messages other people delete.","🗑️ Anti-delete is *ON*. I will forward deleted messages and media to your private chat.","✅ Anti-delete is *OFF*."),r("antiviewonce",{cat:"whatsapp",owner:!0,usage:"antiviewonce on|off",desc:"Notify the owner when a view-once message arrives."},async e=>{const a=(e.argv[0]||"").toLowerCase();if(!["on","off"].includes(a))return e.reply(`Anti-view-once notifications are *${e.get("vv2",!1)?"ON":"OFF"}*. Use *${e.var("PREFIX")}antiviewonce on|off*.`);e.set("vv2",a==="on"),await e.reply(a==="on"?"🔐 View-once arrival notices are *ON*. You will be alerted when someone sends a view-once message.":"🔐 View-once arrival notices are *OFF*.")}),d.push({name:"antiviewonce",priority:-1,run:g(async e=>{if(e.fromMe||!e.fresh||e.chat==="status@broadcast"||!e.get("vv2",!1)||!!!(e.msg?.message?.viewOnceMessage||e.msg?.message?.viewOnceMessageV2||e.msg?.message?.viewOnceMessageV2Extension||e.content?.imageMessage?.viewOnce||e.content?.videoMessage?.viewOnce||e.content?.audioMessage?.viewOnce))return!1;const n=e.isGroup?"in a group":"in a private chat",o="+"+e.senderNum;return await e.sendTo(e.ownerJid,{text:e.frame(`👁️ ${bold("View-Once Message Received")} ${n}
+👤 From: ${o}
+🆔 Message ID: ${e.key.id}
 
-module.exports = ({ def, hooks }) => {
-  const toggle = (name, key, desc, on, off) => def(name, { cat: 'whatsapp', owner: true, usage: `${name} on|off`, desc }, async ctx => {
-    const a = (ctx.argv[0] || '').toLowerCase();
-    if (!['on', 'off'].includes(a)) return ctx.reply(`${name} is *${ctx.get(key, false) ? 'ON' : 'OFF'}*. Use *${ctx.var('PREFIX')}${name} on|off*.`, { title: name });
-    ctx.set(key, a === 'on');
-    await ctx.reply(a === 'on' ? on : off, { title: name });
-  });
-  toggle('antidelete', 'antidelete', 'Get a private notice with the text and media of messages other people delete.', '🗑️ Anti-delete is *ON*. I will forward deleted messages and media to your private chat.', '✅ Anti-delete is *OFF*.');
-  def('antiviewonce', { cat: 'whatsapp', owner: true, usage: 'antiviewonce on|off', desc: 'Notify the owner when a view-once message arrives.' }, async ctx => {
-    const a = (ctx.argv[0] || '').toLowerCase();
-    if (!['on', 'off'].includes(a)) return ctx.reply(`Anti-view-once notifications are *${ctx.get('vv2', false) ? 'ON' : 'OFF'}*. Use *${ctx.var('PREFIX')}antiviewonce on|off*.`);
-    ctx.set('vv2', a === 'on');
-    await ctx.reply(a === 'on' ? '🔐 View-once arrival notices are *ON*. You will be alerted when someone sends a view-once message.' : '🔐 View-once arrival notices are *OFF*.');
-  });
+💡 Use *${e.var("PREFIX")}vv* or *${e.var("PREFIX")}vv2* (reply to the message) to reveal the media.`,"Anti View-Once")}),!1},"run")}),d.push({name:"antidelete",run:g(async e=>{const a=e.content?.protocolMessage;if(!a?.key?.id||!(a.type===0||a.type==="REVOKE")||e.fromMe||!e.get("antidelete",!1))return!1;const n=e.rt.msgCache.get(a.key.id),o=e.isGroup?"in a group":"in a private chat",l=n?.sender?"+"+e.jidUser(n.sender):"+"+e.senderNum;if(n?.message){const s=e.unwrap(n.message),i=e.mediaTypeOf(s);if(i&&s[i])try{const f=await e.download({key:n.key||a.key,message:n.message}),t=i.replace("Message",""),w=`🗑️ ${bold("Deleted "+t)} ${o}
+👤 ${l}${s[i].caption?`
 
-  hooks.push({
-    name: 'antiviewonce', priority: -1, run: async ctx => {
-      if (ctx.fromMe || !ctx.fresh || ctx.chat === 'status@broadcast') return false;
-      if (!ctx.get('vv2', false)) return false;
-      const isVO = Boolean(
-        ctx.msg?.message?.viewOnceMessage ||
-        ctx.msg?.message?.viewOnceMessageV2 ||
-        ctx.msg?.message?.viewOnceMessageV2Extension ||
-        ctx.content?.imageMessage?.viewOnce ||
-        ctx.content?.videoMessage?.viewOnce ||
-        ctx.content?.audioMessage?.viewOnce
-      );
-      if (!isVO) return false;
-      const where = ctx.isGroup ? 'in a group' : 'in a private chat';
-      const sender = '+' + ctx.senderNum;
-      await ctx.sendTo(ctx.ownerJid, {
-        text: ctx.frame(`👁️ ${bold('View-Once Message Received')} ${where}\n👤 From: ${sender}\n🆔 Message ID: ${ctx.key.id}\n\n💡 Use *${ctx.var('PREFIX')}vv* or *${ctx.var('PREFIX')}vv2* (reply to the message) to reveal the media.`, 'Anti View-Once')
-      });
-      return false;
-    }
-  });
+`+s[i].caption:""}`;if(t==="image")return await e.sendTo(e.ownerJid,{image:f,caption:e.frame(w,"Anti-delete")}),!1;if(t==="video")return await e.sendTo(e.ownerJid,{video:f,caption:e.frame(w,"Anti-delete")}),!1;if(t==="audio")return await e.sendTo(e.ownerJid,{text:e.frame(w,"Anti-delete")}),await e.sendTo(e.ownerJid,{audio:f,mimetype:s[i].mimetype||"audio/ogg; codecs=opus",ptt:!!s[i].ptt}),!1;if(t==="sticker")return await e.sendTo(e.ownerJid,{text:e.frame(w,"Anti-delete")}),await e.sendTo(e.ownerJid,{sticker:f}),!1}catch{}}return await e.sendTo(e.ownerJid,{text:e.frame(`🗑️ ${bold("Message deleted")} ${o}
+👤 ${l}
 
-  hooks.push({
-    name: 'antidelete', run: async ctx => {
-      const pm = ctx.content?.protocolMessage;
-      if (!pm?.key?.id || !(pm.type === 0 || pm.type === 'REVOKE')) return false;
-      if (ctx.fromMe || !ctx.get('antidelete', false)) return false;
-      const prev = ctx.rt.msgCache.get(pm.key.id);
-      const where = ctx.isGroup ? 'in a group' : 'in a private chat';
-      const who = prev?.sender ? '+' + ctx.jidUser(prev.sender) : '+' + ctx.senderNum;
-
-      if (prev?.message) {
-        const u = ctx.unwrap(prev.message);
-        const t = ctx.mediaTypeOf(u);
-        if (t && u[t]) {
-          try {
-            const m = await ctx.download({ key: prev.key || pm.key, message: prev.message });
-            const kind = t.replace('Message', '');
-            const cap = `🗑️ ${bold('Deleted ' + kind)} ${where}\n👤 ${who}${u[t].caption ? '\n\n' + u[t].caption : ''}`;
-            if (kind === 'image') {
-              await ctx.sendTo(ctx.ownerJid, { image: m, caption: ctx.frame(cap, 'Anti-delete') });
-              return false;
-            } else if (kind === 'video') {
-              await ctx.sendTo(ctx.ownerJid, { video: m, caption: ctx.frame(cap, 'Anti-delete') });
-              return false;
-            } else if (kind === 'audio') {
-              await ctx.sendTo(ctx.ownerJid, { text: ctx.frame(cap, 'Anti-delete') });
-              await ctx.sendTo(ctx.ownerJid, { audio: m, mimetype: u[t].mimetype || 'audio/ogg; codecs=opus', ptt: Boolean(u[t].ptt) });
-              return false;
-            } else if (kind === 'sticker') {
-              await ctx.sendTo(ctx.ownerJid, { text: ctx.frame(cap, 'Anti-delete') });
-              await ctx.sendTo(ctx.ownerJid, { sticker: m });
-              return false;
-            }
-          } catch {}
-        }
-      }
-
-      await ctx.sendTo(ctx.ownerJid, { text: ctx.frame(`🗑️ ${bold('Message deleted')} ${where}\n👤 ${who}\n\n${prev?.text ? prev.text : '_I had not seen the text of this message (it may be media or older than my memory)._'}`, 'Anti-delete') });
-      return false;
-    }
-  });
-
-
-};
+${n?.text?n.text:"_I had not seen the text of this message (it may be media or older than my memory)._"}`,"Anti-delete")}),!1},"run")})};

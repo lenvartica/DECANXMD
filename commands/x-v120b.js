@@ -1,274 +1,42 @@
-'use strict';
-/**
- * DECAN XMD v1.2.0 — second pack: fonts, text tools, finance, dates, dev helpers, converters.
- * Everything is computed locally (no third-party API).
- */
-const U = require('../lib/util');
-const fonts = require('../lib/fonts');
-const H = require('./x-v120').__test;
-const { UserError } = U;
-const { num, parseDate, money, fmtDate, todayUtc, dayDiff } = H;
-const SINCE = '1.2.0';
+/* (c) DECAN KONNECT - Lenny. All rights reserved. */
+"use strict";var w=Object.defineProperty;var u=(l,o)=>w(l,"name",{value:o,configurable:!0});const U=require("../lib/util"),fonts=require("../lib/fonts"),H=require("./x-v120").__test,{UserError}=U,{num,parseDate,money,fmtDate,todayUtc,dayDiff}=H,SINCE="1.2.0",NATO={a:"Alfa",b:"Bravo",c:"Charlie",d:"Delta",e:"Echo",f:"Foxtrot",g:"Golf",h:"Hotel",i:"India",j:"Juliett",k:"Kilo",l:"Lima",m:"Mike",n:"November",o:"Oscar",p:"Papa",q:"Quebec",r:"Romeo",s:"Sierra",t:"Tango",u:"Uniform",v:"Victor",w:"Whiskey",x:"X-ray",y:"Yankee",z:"Zulu",0:"Zero",1:"One",2:"Two",3:"Three",4:"Four",5:"Five",6:"Six",7:"Seven",8:"Eight",9:"Nine"},STONES=["Garnet","Amethyst","Aquamarine","Diamond","Emerald","Pearl","Ruby","Peridot","Sapphire","Opal","Topaz","Turquoise"],MONTHS=["january","february","march","april","may","june","july","august","september","october","november","december"],WEEKDAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],toUwu=u(l=>l.replace(/[rl]/g,"w").replace(/[RL]/g,"W").replace(/n([aeiou])/g,"ny$1").replace(/N([aeiou])/g,"Ny$1").replace(/N([AEIOU])/g,"NY$1").replace(/ove/g,"uv")+" uwu","toUwu"),toLeet=u(l=>l.replace(/[aeiost]/gi,o=>({a:"4",e:"3",i:"1",o:"0",s:"5",t:"7"})[o.toLowerCase()]),"toLeet");function pig(l){const o=l.match(/^([^aeiouAEIOU]*)(.*)$/);let r=o[1]?o[2]+o[1].toLowerCase()+"ay":l+"way";return o[1]&&/^[A-Z]/.test(l)&&(r=r[0].toUpperCase()+r.slice(1)),r}u(pig,"pig");const toPig=u(l=>l.replace(/[A-Za-z]+/g,pig),"toPig");function parseColor(l){l=String(l).trim().toLowerCase();let o=l.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);if(o){let r=o[1];return r.length===3&&(r=[...r].map(i=>i+i).join("")),[0,2,4].map(i=>parseInt(r.slice(i,i+2),16))}if(o=l.match(/^(?:rgb\s*\(?\s*)?(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/),o){const r=o.slice(1).map(Number);return r.every(i=>i<=255)?r:null}return null}u(parseColor,"parseColor");function rgbToHsl([l,o,r]){l/=255,o/=255,r/=255;const i=Math.max(l,o,r),d=Math.min(l,o,r),h=(i+d)/2,p=i-d;let m=0,e=0;return p&&(e=p/(1-Math.abs(2*h-1)),m=i===l?(o-r)/p%6:i===o?(r-l)/p+2:(l-o)/p+4,m=(m*60+360)%360),[Math.round(m),Math.round(e*100),Math.round(h*100)]}u(rgbToHsl,"rgbToHsl");function ipcalc(l){const o=String(l).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?$/);if(!o)return null;const r=o.slice(1,5).map(Number),i=o[5]===void 0?24:Number(o[5]);if(r.some(a=>a>255)||i>32)return null;const d=(r[0]<<24|r[1]<<16|r[2]<<8|r[3])>>>0,h=i===0?0:4294967295<<32-i>>>0,p=(d&h)>>>0,m=(p|~h>>>0)>>>0,e=u(a=>[a>>>24,a>>>16&255,a>>>8&255,a&255].join("."),"str"),t=i>=31?i===32?1:2:Math.pow(2,32-i)-2;return{ip:e(d),prefix:i,mask:e(h),network:e(p),broadcast:e(m),first:i>=31?e(p):e(p+1),last:i>=31?e(m):e(m-1),hosts:t}}u(ipcalc,"ipcalc");function isoWeek(l){const o=new Date(l),r=(o.getUTCDay()+6)%7;o.setUTCDate(o.getUTCDate()-r+3);const i=new Date(Date.UTC(o.getUTCFullYear(),0,4));return{week:1+Math.round(((o-i)/864e5-3+(i.getUTCDay()+6)%7)/7),year:o.getUTCFullYear()}}u(isoWeek,"isoWeek");function businessDays(l,o){let r=0;for(let i=l.getTime();i<=o.getTime();i+=864e5){const d=new Date(i).getUTCDay();d!==0&&d!==6&&r++}return r}u(businessDays,"businessDays");const hhmm=u(l=>(l=(Math.round(l)%1440+1440)%1440,`${String(Math.floor(l/60)).padStart(2,"0")}:${String(l%60).padStart(2,"0")}`),"hhmm"),parseClock=u(l=>{const o=String(l||"").match(/^(\d{1,2})[:.h]?(\d{2})?\s*(am|pm)?$/i);if(!o)return null;let r=+o[1];const i=+(o[2]||0),d=(o[3]||"").toLowerCase();return d==="pm"&&r<12&&(r+=12),d==="am"&&r===12&&(r=0),r<24&&i<60?r*60+i:null},"parseClock"),generation=u(l=>l<=1927?"Greatest Generation":l<=1945?"Silent Generation":l<=1964?"Baby Boomer":l<=1980?"Generation X":l<=1996?"Millennial":l<=2012?"Generation Z":l<=2024?"Generation Alpha":"Generation Beta","generation");module.exports=({def:l})=>{const o=u((e,t,a)=>l(e,{since:SINCE,...t},a),"D"),r=u(e=>e.var("PREFIX")||".","P"),i=u(e=>e.var("CURRENCY")||"KES","cur"),d=u(e=>String(e.input()||"").trim(),"text"),h=u(e=>String(e.input()||"").replace(/\r/g,"").split(`
+`).map(t=>t.trimEnd()),"lines"),p=u((e,t)=>{const a=d(e);if(!a)throw new UserError(`Usage: *${r(e)}${t}*`);return a},"need");o("style",{cat:"tools",usage:"style <font name or number> <text>",desc:"Write text in any of 29 Unicode fonts (see fontlist)."},async e=>{const t=e.argv[0],a=fonts.find(t),n=e.args.replace(/^\S+\s*/,"").trim()||(e.quoted?d(e):"");if(!a||!n)throw new UserError(`Usage: *${r(e)}style <font> <text>*  e.g. *${r(e)}style script Hello*
+See all fonts: *${r(e)}fontlist*`);await e.reply(a.fn(n),{title:`Style: ${a.label||a.id}`})}),o("fontlist",{cat:"tools",usage:"fontlist [sample text]",desc:"Preview every font style with its number."},async e=>{const t=(d(e)||"Decan XMD").slice(0,24);await e.reply(`${fonts.list().map(a=>`${a.n<10?" ":""}*${a.n}.* ${a.fn(t)}  _${a.label}_`).join(`
+`)}
 
-const NATO = { a: 'Alfa', b: 'Bravo', c: 'Charlie', d: 'Delta', e: 'Echo', f: 'Foxtrot', g: 'Golf', h: 'Hotel', i: 'India', j: 'Juliett', k: 'Kilo', l: 'Lima', m: 'Mike', n: 'November', o: 'Oscar', p: 'Papa', q: 'Quebec', r: 'Romeo', s: 'Sierra', t: 'Tango', u: 'Uniform', v: 'Victor', w: 'Whiskey', x: 'X-ray', y: 'Yankee', z: 'Zulu', 0: 'Zero', 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine' };
-const STONES = ['Garnet', 'Amethyst', 'Aquamarine', 'Diamond', 'Emerald', 'Pearl', 'Ruby', 'Peridot', 'Sapphire', 'Opal', 'Topaz', 'Turquoise'];
-const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+Use: *${r(e)}style <number or name> <text>*`,{title:"Fonts"})});for(const[e,t,a]of[["bold","bold","bold"],["italic","italic","italic"],["mono","mono","monospace"],["smallcaps","smallcaps","small caps"],["bubble","circled","bubble"],["strike","strike","strikethrough"],["underline","underline","underlined"]])o(e,{cat:"tools",usage:`${e} <text>`,desc:`Turn text into ${a} Unicode text that works anywhere.`},async n=>{await n.reply(fonts.apply(t,p(n,`${e} your text here`)),{title:a[0].toUpperCase()+a.slice(1)})});o("uwu",{cat:"tools",usage:"uwu <text>",desc:"Make text uwu."},async e=>e.reply(toUwu(p(e,"uwu hello there")),{title:"UwU"})),o("leet",{cat:"tools",usage:"leet <text>",desc:"Write in 1337 speak."},async e=>e.reply(toLeet(p(e,"leet elite hacker")),{title:"1337"})),o("piglatin",{cat:"tools",usage:"piglatin <text>",desc:"Translate English to Pig Latin."},async e=>e.reply(toPig(p(e,"piglatin hello world")),{title:"Pig Latin"})),o("nato",{cat:"tools",usage:"nato <text>",desc:"Spell out text in the NATO phonetic alphabet."},async e=>{const a=[...p(e,"nato DECAN 7").toLowerCase()].map(n=>n===" "?"/":NATO[n]||null).filter(Boolean).join(" ");if(!a)throw new UserError("Use letters and numbers only.");await e.reply(a,{title:"NATO alphabet"})}),o("acronym",{cat:"tools",usage:"acronym <phrase>",desc:"Make an acronym from the first letters of each word."},async e=>{const t=p(e,"acronym portable network graphics").split(/\s+/).filter(a=>/\p{L}/u.test(a));if(!t.length)throw new UserError("Give me some words.");await e.reply(`*${t.map(a=>[...a.replace(/^[^\p{L}]+/u,"")][0].toUpperCase()).join("")}*`,{title:"Acronym"})}),o("initials",{cat:"tools",usage:"initials <full name>",desc:"Get the initials of a name."},async e=>{const t=p(e,"initials Lenny Muriuki").split(/\s+/).filter(a=>/\p{L}/u.test(a));await e.reply(`*${t.map(a=>[...a.replace(/^[^\p{L}]+/u,"")][0].toUpperCase()+".").join("")}*`,{title:"Initials"})}),o("charcount",{cat:"tools",usage:"charcount <text>",desc:"Letter frequency of a text (top 10)."},async e=>{const t=[...p(e,"charcount some text here").toLowerCase()].filter(c=>/\p{L}/u.test(c));if(!t.length)throw new UserError("No letters found.");const a={};for(const c of t)a[c]=(a[c]||0)+1;const n=Object.entries(a).sort((c,y)=>y[1]-c[1]||c[0].localeCompare(y[0])).slice(0,10),s=n[0][1];await e.reply([`🔤 Letters: *${t.length}*  •  Distinct: *${Object.keys(a).length}*`,"",...n.map(([c,y])=>`${c.toUpperCase()}  ${"█".repeat(Math.max(1,Math.round(y/s*12)))} ${y} (${(y/t.length*100).toFixed(1)}%)`)].join(`
+`),{title:"Letter count"})}),o("sortlines",{cat:"tools",usage:"sortlines [desc|num|len] <lines>",desc:"Sort lines A-Z, Z-A, by number or by length. Reply to a list or put lines under the command."},async e=>{let t=h(e),a="";if(/^(desc|num|numdesc|len)$/i.test(t[0]||""))a=t.shift().toLowerCase();else{const s=(t[0]||"").match(/^(desc|num|numdesc|len)\s+(.*)$/i);s&&(a=s[1].toLowerCase(),t[0]=s[2])}if(t=t.filter(s=>s.trim()),!t.length)throw new UserError(`Usage: *${r(e)}sortlines* then your lines on the next lines (options: desc, num, numdesc, len)`);const n={"":(s,c)=>s.localeCompare(c,void 0,{sensitivity:"base"}),desc:u((s,c)=>c.localeCompare(s,void 0,{sensitivity:"base"}),"desc"),num:u((s,c)=>parseFloat(s)-parseFloat(c)||s.localeCompare(c),"num"),numdesc:u((s,c)=>parseFloat(c)-parseFloat(s)||s.localeCompare(c),"numdesc"),len:u((s,c)=>s.length-c.length||s.localeCompare(c),"len")}[a];await e.reply(t.sort(n).join(`
+`),{title:"Sorted"})}),o("uniquelines",{cat:"tools",usage:"uniquelines <lines>",desc:"Remove duplicate lines (keeps first occurrence)."},async e=>{const t=h(e).filter(s=>s.trim());if(!t.length)throw new UserError(`Usage: *${r(e)}uniquelines* then your lines on the next lines`);const a=new Set,n=t.filter(s=>{const c=s.trim().toLowerCase();return a.has(c)?!1:(a.add(c),!0)});await e.reply(`${n.join(`
+`)}
 
-const toUwu = t => t.replace(/[rl]/g, 'w').replace(/[RL]/g, 'W').replace(/n([aeiou])/g, 'ny$1').replace(/N([aeiou])/g, 'Ny$1').replace(/N([AEIOU])/g, 'NY$1').replace(/ove/g, 'uv') + ' uwu';
-const toLeet = t => t.replace(/[aeiost]/gi, c => ({ a: '4', e: '3', i: '1', o: '0', s: '5', t: '7' })[c.toLowerCase()]);
-function pig(word) {
-  const m = word.match(/^([^aeiouAEIOU]*)(.*)$/);
-  let out = !m[1] ? word + 'way' : m[2] + m[1].toLowerCase() + 'ay';
-  if (m[1] && /^[A-Z]/.test(word)) out = out[0].toUpperCase() + out.slice(1);
-  return out;
-}
-const toPig = t => t.replace(/[A-Za-z]+/g, pig);
+_Removed ${t.length-n.length} duplicate(s)._`,{title:"Unique lines"})}),o("reverselines",{cat:"tools",usage:"reverselines <lines>",desc:"Reverse the order of lines."},async e=>{const t=h(e).filter(a=>a.trim());if(!t.length)throw new UserError(`Usage: *${r(e)}reverselines* then your lines on the next lines`);await e.reply(t.reverse().join(`
+`),{title:"Reversed"})}),o("numberlines",{cat:"tools",usage:"numberlines <lines>",desc:"Number every line."},async e=>{const t=h(e).filter(a=>a.trim());if(!t.length)throw new UserError(`Usage: *${r(e)}numberlines* then your lines on the next lines`);await e.reply(t.map((a,n)=>`${n+1}. ${a}`).join(`
+`),{title:"Numbered"})});const m=u((e,t,a,n=s=>s)=>o(e,{cat:"tools",usage:`${e} <text>  (or reply to a message)`,desc:`Pull every ${a} out of a text.`},async s=>{const c=[...new Set((p(s,`${e} <paste text>`).match(t)||[]).map(n))];await s.reply(c.length?`${c.map((y,$)=>`${$+1}. ${y}`).join(`
+`)}
 
-/** Parse #fff, #ff8800, ff8800, "255,136,0", "rgb 255 136 0" -> [r,g,b] or null. */
-function parseColor(s) {
-  s = String(s).trim().toLowerCase();
-  let m = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);
-  if (m) { let h = m[1]; if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
-  m = s.match(/^(?:rgb\s*\(?\s*)?(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})\s*\)?$/);
-  if (m) { const v = m.slice(1).map(Number); return v.every(x => x <= 255) ? v : null; }
-  return null;
-}
-function rgbToHsl([r, g, b]) {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
-  let h = 0, s = 0;
-  if (d) {
-    s = d / (1 - Math.abs(2 * l - 1));
-    h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    h = (h * 60 + 360) % 360;
-  }
-  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
-}
-
-function ipcalc(input) {
-  const m = String(input).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\/(\d{1,2}))?$/);
-  if (!m) return null;
-  const oct = m.slice(1, 5).map(Number), pre = m[5] === undefined ? 24 : Number(m[5]);
-  if (oct.some(x => x > 255) || pre > 32) return null;
-  const ip = ((oct[0] << 24) | (oct[1] << 16) | (oct[2] << 8) | oct[3]) >>> 0;
-  const mask = pre === 0 ? 0 : (0xFFFFFFFF << (32 - pre)) >>> 0;
-  const net = (ip & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
-  const str = n => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
-  const hosts = pre >= 31 ? (pre === 32 ? 1 : 2) : Math.pow(2, 32 - pre) - 2;
-  return { ip: str(ip), prefix: pre, mask: str(mask), network: str(net), broadcast: str(bc), first: pre >= 31 ? str(net) : str(net + 1), last: pre >= 31 ? str(bc) : str(bc - 1), hosts };
-}
-
-function isoWeek(d) { // d: UTC-midnight Date
-  const t = new Date(d); const day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day + 3);
-  const first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
-  return { week: 1 + Math.round(((t - first) / 864e5 - 3 + ((first.getUTCDay() + 6) % 7)) / 7), year: t.getUTCFullYear() };
-}
-function businessDays(a, b) { // inclusive both ends; a <= b
-  let n = 0; for (let t = a.getTime(); t <= b.getTime(); t += 864e5) { const wd = new Date(t).getUTCDay(); if (wd !== 0 && wd !== 6) n++; } return n;
-}
-const hhmm = mins => { mins = ((Math.round(mins) % 1440) + 1440) % 1440; return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; };
-const parseClock = s => { const m = String(s || '').match(/^(\d{1,2})[:.h]?(\d{2})?\s*(am|pm)?$/i); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); const ap = (m[3] || '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; return h < 24 && mi < 60 ? h * 60 + mi : null; };
-const generation = y => (y <= 1927 ? 'Greatest Generation' : y <= 1945 ? 'Silent Generation' : y <= 1964 ? 'Baby Boomer' : y <= 1980 ? 'Generation X' : y <= 1996 ? 'Millennial' : y <= 2012 ? 'Generation Z' : y <= 2024 ? 'Generation Alpha' : 'Generation Beta');
-
-module.exports = ({ def }) => {
-  const D = (names, opts, run) => def(names, { since: SINCE, ...opts }, run);
-  const P = ctx => ctx.var('PREFIX') || '.';
-  const cur = ctx => ctx.var('CURRENCY') || 'KES';
-  const text = ctx => String(ctx.input() || '').trim();
-  const lines = ctx => String(ctx.input() || '').replace(/\r/g, '').split('\n').map(l => l.trimEnd());
-  const need = (ctx, usage) => { const t = text(ctx); if (!t) throw new UserError(`Usage: *${P(ctx)}${usage}*`); return t; };
-
-  /* ============================== FONTS ============================== */
-  D('style', { cat: 'tools', usage: 'style <font name or number> <text>', desc: 'Write text in any of 29 Unicode fonts (see fontlist).' }, async ctx => {
-    const key = ctx.argv[0]; const f = fonts.find(key);
-    const body = ctx.args.replace(/^\S+\s*/, '').trim() || (ctx.quoted ? text(ctx) : '');
-    if (!f || !body) throw new UserError(`Usage: *${P(ctx)}style <font> <text>*  e.g. *${P(ctx)}style script Hello*\nSee all fonts: *${P(ctx)}fontlist*`);
-    await ctx.reply(f.fn(body), { title: `Style: ${f.label || f.id}` });
-  });
-  D('fontlist', { cat: 'tools', usage: 'fontlist [sample text]', desc: 'Preview every font style with its number.' }, async ctx => {
-    const sample = (text(ctx) || 'Decan XMD').slice(0, 24);
-    await ctx.reply(`${fonts.list().map(s => `${s.n < 10 ? ' ' : ''}*${s.n}.* ${s.fn(sample)}  _${s.label}_`).join('\n')}\n\nUse: *${P(ctx)}style <number or name> <text>*`, { title: 'Fonts' });
-  });
-  for (const [name, id, label] of [['bold', 'bold', 'bold'], ['italic', 'italic', 'italic'], ['mono', 'mono', 'monospace'], ['smallcaps', 'smallcaps', 'small caps'], ['bubble', 'circled', 'bubble'], ['strike', 'strike', 'strikethrough'], ['underline', 'underline', 'underlined']]) {
-    D(name, { cat: 'tools', usage: `${name} <text>`, desc: `Turn text into ${label} Unicode text that works anywhere.` }, async ctx => {
-      await ctx.reply(fonts.apply(id, need(ctx, `${name} your text here`)), { title: label[0].toUpperCase() + label.slice(1) });
-    });
-  }
-
-  /* ============================== TEXT ============================== */
-  D('uwu', { cat: 'tools', usage: 'uwu <text>', desc: 'Make text uwu.' }, async ctx => ctx.reply(toUwu(need(ctx, 'uwu hello there')), { title: 'UwU' }));
-  D('leet', { cat: 'tools', usage: 'leet <text>', desc: 'Write in 1337 speak.' }, async ctx => ctx.reply(toLeet(need(ctx, 'leet elite hacker')), { title: '1337' }));
-  D('piglatin', { cat: 'tools', usage: 'piglatin <text>', desc: 'Translate English to Pig Latin.' }, async ctx => ctx.reply(toPig(need(ctx, 'piglatin hello world')), { title: 'Pig Latin' }));
-  D('nato', { cat: 'tools', usage: 'nato <text>', desc: 'Spell out text in the NATO phonetic alphabet.' }, async ctx => {
-    const t = need(ctx, 'nato DECAN 7').toLowerCase();
-    const out = [...t].map(c => (c === ' ' ? '/' : NATO[c] || null)).filter(Boolean).join(' ');
-    if (!out) throw new UserError('Use letters and numbers only.');
-    await ctx.reply(out, { title: 'NATO alphabet' });
-  });
-  D('acronym', { cat: 'tools', usage: 'acronym <phrase>', desc: 'Make an acronym from the first letters of each word.' }, async ctx => {
-    const w = need(ctx, 'acronym portable network graphics').split(/\s+/).filter(x => /\p{L}/u.test(x));
-    if (!w.length) throw new UserError('Give me some words.');
-    await ctx.reply(`*${w.map(x => [...x.replace(/^[^\p{L}]+/u, '')][0].toUpperCase()).join('')}*`, { title: 'Acronym' });
-  });
-  D('initials', { cat: 'tools', usage: 'initials <full name>', desc: 'Get the initials of a name.' }, async ctx => {
-    const w = need(ctx, 'initials Lenny Muriuki').split(/\s+/).filter(x => /\p{L}/u.test(x));
-    await ctx.reply(`*${w.map(x => [...x.replace(/^[^\p{L}]+/u, '')][0].toUpperCase() + '.').join('')}*`, { title: 'Initials' });
-  });
-  D('charcount', { cat: 'tools', usage: 'charcount <text>', desc: 'Letter frequency of a text (top 10).' }, async ctx => {
-    const letters = [...need(ctx, 'charcount some text here').toLowerCase()].filter(c => /\p{L}/u.test(c));
-    if (!letters.length) throw new UserError('No letters found.');
-    const freq = {}; for (const c of letters) freq[c] = (freq[c] || 0) + 1;
-    const top = Object.entries(freq).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
-    const max = top[0][1];
-    await ctx.reply([`🔤 Letters: *${letters.length}*  •  Distinct: *${Object.keys(freq).length}*`, '', ...top.map(([c, n]) => `${c.toUpperCase()}  ${'█'.repeat(Math.max(1, Math.round(n / max * 12)))} ${n} (${(n / letters.length * 100).toFixed(1)}%)`)].join('\n'), { title: 'Letter count' });
-  });
-  D('sortlines', { cat: 'tools', usage: 'sortlines [desc|num|len] <lines>', desc: 'Sort lines A-Z, Z-A, by number or by length. Reply to a list or put lines under the command.' }, async ctx => {
-    let l = lines(ctx), mode = '';
-    if (/^(desc|num|numdesc|len)$/i.test(l[0] || '')) mode = l.shift().toLowerCase(); else { const m = (l[0] || '').match(/^(desc|num|numdesc|len)\s+(.*)$/i); if (m) { mode = m[1].toLowerCase(); l[0] = m[2]; } }
-    l = l.filter(x => x.trim()); if (!l.length) throw new UserError(`Usage: *${P(ctx)}sortlines* then your lines on the next lines (options: desc, num, numdesc, len)`);
-    const cmp = { '': (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }), desc: (a, b) => b.localeCompare(a, undefined, { sensitivity: 'base' }), num: (a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b), numdesc: (a, b) => parseFloat(b) - parseFloat(a) || a.localeCompare(b), len: (a, b) => a.length - b.length || a.localeCompare(b) }[mode];
-    await ctx.reply(l.sort(cmp).join('\n'), { title: 'Sorted' });
-  });
-  D('uniquelines', { cat: 'tools', usage: 'uniquelines <lines>', desc: 'Remove duplicate lines (keeps first occurrence).' }, async ctx => {
-    const l = lines(ctx).filter(x => x.trim()); if (!l.length) throw new UserError(`Usage: *${P(ctx)}uniquelines* then your lines on the next lines`);
-    const seen = new Set(), out = l.filter(x => { const k = x.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-    await ctx.reply(`${out.join('\n')}\n\n_Removed ${l.length - out.length} duplicate(s)._`, { title: 'Unique lines' });
-  });
-  D('reverselines', { cat: 'tools', usage: 'reverselines <lines>', desc: 'Reverse the order of lines.' }, async ctx => {
-    const l = lines(ctx).filter(x => x.trim()); if (!l.length) throw new UserError(`Usage: *${P(ctx)}reverselines* then your lines on the next lines`);
-    await ctx.reply(l.reverse().join('\n'), { title: 'Reversed' });
-  });
-  D('numberlines', { cat: 'tools', usage: 'numberlines <lines>', desc: 'Number every line.' }, async ctx => {
-    const l = lines(ctx).filter(x => x.trim()); if (!l.length) throw new UserError(`Usage: *${P(ctx)}numberlines* then your lines on the next lines`);
-    await ctx.reply(l.map((x, i) => `${i + 1}. ${x}`).join('\n'), { title: 'Numbered' });
-  });
-  const extractor = (name, re, what, clean = x => x) => D(name, { cat: 'tools', usage: `${name} <text>  (or reply to a message)`, desc: `Pull every ${what} out of a text.` }, async ctx => {
-    const found = [...new Set((need(ctx, `${name} <paste text>`).match(re) || []).map(clean))];
-    await ctx.reply(found.length ? `${found.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n_${found.length} found._` : `No ${what}s found.`, { title: `${what[0].toUpperCase()}${what.slice(1)}s` });
-  });
-  extractor('extractemails', /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, 'email address', x => x.toLowerCase());
-  extractor('extracturls', /https?:\/\/[^\s<>"')]+/gi, 'link', x => x.replace(/[.,;:!?]+$/, ''));
-  extractor('extractnumbers', /-?\d+(?:,\d{3})*(?:\.\d+)?/g, 'number');
-
-  /* ============================== DEV ============================== */
-  D('hexcolor', { cat: 'tools', usage: 'hexcolor <#ff8800 | 255,136,0>', desc: 'Convert a colour between HEX, RGB and HSL.' }, async ctx => {
-    const c = parseColor(need(ctx, 'hexcolor #ff8800')); if (!c) throw new UserError(`Give a colour like *#ff8800*, *f80* or *255,136,0*.`);
-    const [h, s, l] = rgbToHsl(c);
-    await ctx.reply([`🎨 HEX: *#${c.map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase()}*`, `🔴 RGB: *${c.join(', ')}*`, `🌈 HSL: *${h}°, ${s}%, ${l}%*`].join('\n'), { title: 'Colour' });
-  });
-  D('ipcalc', { cat: 'tools', usage: 'ipcalc <ip>/<prefix>', desc: 'IPv4 subnet calculator: network, broadcast, mask, usable hosts.' }, async ctx => {
-    const r = ipcalc(need(ctx, 'ipcalc 192.168.1.10/24')); if (!r) throw new UserError(`Give an IPv4 address with an optional prefix, e.g. *${P(ctx)}ipcalc 10.0.0.5/22*`);
-    await ctx.reply([`🌐 ${r.ip}/${r.prefix}`, `🎭 Mask: *${r.mask}*`, `🏠 Network: *${r.network}*`, `📣 Broadcast: *${r.broadcast}*`, `➡️ Hosts: *${r.first}* – *${r.last}*`, `👥 Usable hosts: *${r.hosts.toLocaleString('en-US')}*`].join('\n'), { title: 'Subnet' });
-  });
-  D('urlparse', { cat: 'tools', usage: 'urlparse <url>', desc: 'Break a link into protocol, host, path and query parameters.' }, async ctx => {
-    let u; try { u = new URL(need(ctx, 'urlparse https://example.com/a?b=1')); } catch { throw new UserError('That is not a valid URL (include https://).'); }
-    const q = [...u.searchParams.entries()];
-    await ctx.reply([`🔗 Protocol: *${u.protocol.replace(':', '')}*`, `🖥️ Host: *${u.hostname}*${u.port ? `  •  Port: *${u.port}*` : ''}`, `📂 Path: *${u.pathname}*`, q.length ? `❓ Query:\n${q.map(([k, v]) => `   • ${k} = ${v}`).join('\n')}` : null, u.hash ? `#️⃣ Fragment: *${u.hash.slice(1)}*` : null].filter(Boolean).join('\n'), { title: 'URL' });
-  });
-
-  /* ============================== MONEY ============================== */
-  D('compound', { cat: 'tools', usage: 'compound <amount> <yearly %> <years> [times per year]', desc: 'Compound interest on a lump sum.' }, async ctx => {
-    const [pr, rate, years, n = 12] = ctx.argv.map(num);
-    if (![pr, rate, years, n].every(Number.isFinite) || pr <= 0 || rate < 0 || years <= 0 || years > 100 || n < 1 || n > 365) throw new UserError(`Usage: *${P(ctx)}compound 100k 10 5*  (amount, yearly %, years, optional compounds per year — default 12)`);
-    const fv = pr * (1 + rate / 100 / n) ** (n * years);
-    await ctx.reply([`🌱 *${cur(ctx)} ${money(pr)}* at *${rate}%* for *${years} years* (compounded ${n}×/year)`, `🎯 Grows to: *${cur(ctx)} ${money(fv)}*`, `📈 Interest earned: *${cur(ctx)} ${money(fv - pr)}*`].join('\n'), { title: 'Compound interest' });
-  });
-  D('tip', { cat: 'tools', usage: 'tip <bill> [tip %]', desc: 'Work out a tip and the total (default 10%).' }, async ctx => {
-    const [bill, pct = 10] = ctx.argv.map(num);
-    if (!Number.isFinite(bill) || !Number.isFinite(pct) || bill <= 0 || pct < 0 || pct > 100) throw new UserError(`Usage: *${P(ctx)}tip 3500 10*`);
-    await ctx.reply([`🧾 Bill: *${cur(ctx)} ${money(bill)}*`, `💝 Tip (${pct}%): *${cur(ctx)} ${money(bill * pct / 100)}*`, `✅ Total: *${cur(ctx)} ${money(bill * (1 + pct / 100))}*`].join('\n'), { title: 'Tip' });
-  });
-  D('discount', { cat: 'tools', usage: 'discount <price> <off %> [extra off %]', desc: 'Price after a discount (second discount stacks).' }, async ctx => {
-    const [price, off, off2 = 0] = ctx.argv.map(num);
-    if (![price, off, off2].every(Number.isFinite) || price < 0 || off < 0 || off > 100 || off2 < 0 || off2 > 100) throw new UserError(`Usage: *${P(ctx)}discount 2500 20*  or  *${P(ctx)}discount 2500 20 10* (20% then another 10%)`);
-    const pay = price * (1 - off / 100) * (1 - off2 / 100);
-    await ctx.reply([`🏷️ Price: *${cur(ctx)} ${money(price)}*  −${off}%${off2 ? ` −${off2}%` : ''}`, `💳 You pay: *${cur(ctx)} ${money(pay)}*`, `🎉 You save: *${cur(ctx)} ${money(price - pay)}* (${money((1 - pay / price) * 100 || 0, 1)}%)`].join('\n'), { title: 'Discount' });
-  });
-  D('percent', { cat: 'tools', usage: 'percent 15 of 2000  •  percent 300 is 2000', desc: 'X% of Y, or what percent one number is of another.' }, async ctx => {
-    const t = need(ctx, 'percent 15 of 2000').toLowerCase();
-    let m = t.match(/^(\S+)\s+of\s+(\S+)$/);
-    if (m) { const [x, y] = [num(m[1]), num(m[2])]; if (Number.isFinite(x) && Number.isFinite(y)) return ctx.reply(`📐 *${x}%* of *${money(y, 2)}* = *${money(y * x / 100)}*`, { title: 'Percent' }); }
-    m = t.match(/^(\S+)\s+is\s+(\S+)$/);
-    if (m) { const [x, y] = [num(m[1]), num(m[2])]; if (Number.isFinite(x) && Number.isFinite(y) && y !== 0) return ctx.reply(`📐 *${money(x)}* is *${money(x / y * 100)}%* of *${money(y)}*`, { title: 'Percent' }); }
-    throw new UserError(`Usage: *${P(ctx)}percent 15 of 2000*  or  *${P(ctx)}percent 300 is 2000*`);
-  });
-  D('percentchange', { cat: 'tools', usage: 'percentchange <old> <new>', desc: 'Percentage increase or decrease between two numbers.' }, async ctx => {
-    const [a, b] = ctx.argv.map(num);
-    if (![a, b].every(Number.isFinite) || a === 0) throw new UserError(`Usage: *${P(ctx)}percentchange 80 100*  (old value cannot be 0)`);
-    const ch = (b - a) / Math.abs(a) * 100;
-    await ctx.reply(`${ch >= 0 ? '📈 Increase' : '📉 Decrease'} of *${money(Math.abs(ch))}%*\n${money(a)} → ${money(b)}  (${ch >= 0 ? '+' : '−'}${money(Math.abs(b - a))})`, { title: 'Percent change' });
-  });
-  D('roi', { cat: 'tools', usage: 'roi <amount invested> <amount returned>', desc: 'Return on investment.' }, async ctx => {
-    const [c, r] = ctx.argv.map(num);
-    if (![c, r].every(Number.isFinite) || c <= 0 || r < 0) throw new UserError(`Usage: *${P(ctx)}roi 50000 65000*`);
-    await ctx.reply([`💼 Invested: *${cur(ctx)} ${money(c)}*`, `💵 Returned: *${cur(ctx)} ${money(r)}*`, `${r >= c ? '✅ Profit' : '⚠️ Loss'}: *${cur(ctx)} ${money(Math.abs(r - c))}*`, `📊 ROI: *${money((r - c) / c * 100)}%*`].join('\n'), { title: 'ROI' });
-  });
-  D('margin', { cat: 'tools', usage: 'margin <cost> <selling price>', desc: 'Profit, profit margin and markup.' }, async ctx => {
-    const [c, p] = ctx.argv.map(num);
-    if (![c, p].every(Number.isFinite) || c < 0 || p <= 0) throw new UserError(`Usage: *${P(ctx)}margin 700 1000*  (cost, selling price)`);
-    await ctx.reply([`🛒 Cost: *${cur(ctx)} ${money(c)}*  →  Price: *${cur(ctx)} ${money(p)}*`, `💰 Profit: *${cur(ctx)} ${money(p - c)}*`, `📊 Margin: *${money((p - c) / p * 100)}%*  (of the price)`, `📈 Markup: *${c ? money((p - c) / c * 100) + '%' : 'n/a'}*  (on the cost)`].join('\n'), { title: 'Margin' });
-  });
-  D('breakeven', { cat: 'tools', usage: 'breakeven <fixed costs> <price per unit> <cost per unit>', desc: 'How many units you must sell to cover your costs.' }, async ctx => {
-    const [fixed, price, vc] = ctx.argv.map(num);
-    if (![fixed, price, vc].every(Number.isFinite) || fixed < 0 || price <= 0 || vc < 0) throw new UserError(`Usage: *${P(ctx)}breakeven 30000 500 300*  (fixed costs, price per unit, cost per unit)`);
-    if (price <= vc) throw new UserError('Your price must be higher than your cost per unit, otherwise you never break even.');
-    const units = Math.ceil(fixed / (price - vc));
-    await ctx.reply([`⚖️ Each unit earns *${cur(ctx)} ${money(price - vc)}*`, `📦 Break-even at *${units.toLocaleString('en-US')} units*`, `💵 That is *${cur(ctx)} ${money(units * price)}* in sales`].join('\n'), { title: 'Break-even' });
-  });
-
-  /* ============================== DATES ============================== */
-  D('workdays', { cat: 'tools', usage: 'workdays <start date> [end date]', desc: 'Working days (Mon–Fri) between two dates, both included.' }, async ctx => {
-    const a = parseDate(ctx.argv[0]), b = ctx.argv[1] ? parseDate(ctx.argv[1]) : todayUtc(ctx);
-    if (!a || !b) throw new UserError(`Usage: *${P(ctx)}workdays 2026-11-01 2026-12-31*  (one date counts to today). Public holidays are not excluded.`);
-    const [x, y] = a <= b ? [a, b] : [b, a];
-    if (dayDiff(x, y) > 36600) throw new UserError('That range is over 100 years — please narrow it.');
-    const total = dayDiff(x, y) + 1, w = businessDays(x, y);
-    await ctx.reply([`📆 ${fmtDate(x)} → ${fmtDate(y)}`, `💼 Working days: *${w}*`, `🛋️ Weekend days: *${total - w}*`, `🗓️ Total days: *${total}*`, '_Public holidays are not excluded._'].join('\n'), { title: 'Working days' });
-  });
-  D('weeknum', { cat: 'tools', usage: 'weeknum [date]', desc: 'ISO week number of a date (default today).' }, async ctx => {
-    const d = ctx.argv[0] ? parseDate(ctx.argv[0]) : todayUtc(ctx); if (!d) throw new UserError(`Usage: *${P(ctx)}weeknum 2026-12-25*`);
-    const w = isoWeek(d); await ctx.reply(`🗓️ ${fmtDate(d)}\nISO week *${w.week}* of *${w.year}*`, { title: 'Week number' });
-  });
-  D('dayofweek', { cat: 'tools', usage: 'dayofweek <date>', desc: 'Which weekday a date falls on, plus day-of-year.' }, async ctx => {
-    const d = parseDate(ctx.argv[0]); if (!d) throw new UserError(`Usage: *${P(ctx)}dayofweek 2030-01-01* (or 01/01/2030)`);
-    const y = d.getUTCFullYear(), doy = dayDiff(new Date(Date.UTC(y, 0, 1)), d) + 1, len = dayDiff(new Date(Date.UTC(y, 0, 1)), new Date(Date.UTC(y + 1, 0, 1)));
-    await ctx.reply(`📅 *${WEEKDAYS[d.getUTCDay()]}*\n${fmtDate(d)}\nDay *${doy}* of ${len} (${len - doy} left in the year)`, { title: 'Day of week' });
-  });
-  D('leapyear', { cat: 'tools', usage: 'leapyear [year]', desc: 'Is it a leap year? Shows the next one too.' }, async ctx => {
-    const y = ctx.argv[0] ? Number(ctx.argv[0]) : Number(todayUtc(ctx).getUTCFullYear());
-    if (!Number.isInteger(y) || y < 1 || y > 9999) throw new UserError(`Usage: *${P(ctx)}leapyear 2028*`);
-    const leap = n => (n % 4 === 0 && n % 100 !== 0) || n % 400 === 0; let nx = y + 1; while (!leap(nx)) nx++;
-    await ctx.reply(`${leap(y) ? '✅' : '❌'} *${y}* ${leap(y) ? 'is' : 'is not'} a leap year.\n➡️ Next leap year: *${nx}*`, { title: 'Leap year' });
-  });
-  D('sleepcalc', { cat: 'tools', usage: 'sleepcalc wake 06:30  •  sleepcalc bed 22:30  •  sleepcalc now', desc: 'Best bedtimes or wake-up times using 90-minute sleep cycles.' }, async ctx => {
-    const mode = (ctx.argv[0] || '').toLowerCase(); let t;
-    if (mode === 'now') { const p = require('../lib/util').tzParts(ctx.tz()); t = parseClock(`${p.time}`); }
-    else t = parseClock(ctx.argv[1]);
-    if (!['wake', 'bed', 'now'].includes(mode) || t === null) throw new UserError(`Usage: *${P(ctx)}sleepcalc wake 06:30*  (when to go to bed)  •  *${P(ctx)}sleepcalc bed 22:30*  (when to wake up)  •  *${P(ctx)}sleepcalc now*\nAssumes about 15 minutes to fall asleep.`);
-    if (mode === 'wake') return ctx.reply(`⏰ To wake at *${hhmm(t)}*, fall asleep at one of these (go to bed ~15 min earlier):\n${[6, 5, 4].map(c => `🛏️ *${hhmm(t - c * 90 - 15)}*  — ${c} cycles (${c * 1.5} h)`).join('\n')}`, { title: 'Sleep calculator' });
-    await ctx.reply(`🛏️ Going to bed at *${hhmm(t)}*, wake up at one of these:\n${[4, 5, 6].map(c => `⏰ *${hhmm(t + 15 + c * 90)}*  — ${c} cycles (${c * 1.5} h)`).join('\n')}`, { title: 'Sleep calculator' });
-  });
-  D('generation', { cat: 'tools', usage: 'generation <birth year>', desc: 'Which generation a birth year belongs to.' }, async ctx => {
-    const y = Number(String(ctx.argv[0] || '').slice(0, 4)); const now = todayUtc(ctx).getUTCFullYear();
-    if (!Number.isInteger(y) || y < 1800 || y > now) throw new UserError(`Usage: *${P(ctx)}generation 1999*`);
-    await ctx.reply(`👥 Born in *${y}* → *${generation(y)}*\n_(Pew Research year ranges.)_`, { title: 'Generation' });
-  });
-  D('birthstone', { cat: 'tools', usage: 'birthstone <month name or number>', desc: 'The birthstone for a month.' }, async ctx => {
-    const a = (ctx.argv[0] || '').toLowerCase(); let i = /^\d+$/.test(a) ? Number(a) - 1 : MONTHS.findIndex(m => a.length >= 3 && m.startsWith(a));
-    if (!(i >= 0 && i < 12)) throw new UserError(`Usage: *${P(ctx)}birthstone march*  or  *${P(ctx)}birthstone 3*`);
-    await ctx.reply(`💎 ${MONTHS[i][0].toUpperCase() + MONTHS[i].slice(1)}: *${STONES[i]}*`, { title: 'Birthstone' });
-  });
-
-  /* ============================== CONVERT ============================== */
-  D('temp', { cat: 'tools', usage: 'temp <value><C|F|K>', desc: 'Convert a temperature between Celsius, Fahrenheit and Kelvin.' }, async ctx => {
-    const m = String(ctx.args || '').trim().match(/^(-?\d+(?:\.\d+)?)\s*°?\s*([cfk])$/i);
-    if (!m) throw new UserError(`Usage: *${P(ctx)}temp 36.6c*  or  *${P(ctx)}temp 98f*  or  *${P(ctx)}temp 300k*`);
-    const v = Number(m[1]), u = m[2].toLowerCase();
-    const c = u === 'c' ? v : u === 'f' ? (v - 32) * 5 / 9 : v - 273.15;
-    if (c < -273.15) throw new UserError('That is below absolute zero.');
-    await ctx.reply(`🌡️ *${(c).toFixed(2)} °C*\n🌡️ *${(c * 9 / 5 + 32).toFixed(2)} °F*\n🌡️ *${(c + 273.15).toFixed(2)} K*`, { title: 'Temperature' });
-  });
-};
-
-module.exports.__test = { toUwu, toLeet, toPig, parseColor, rgbToHsl, ipcalc, isoWeek, businessDays, hhmm, parseClock, generation };
+_${c.length} found._`:`No ${a}s found.`,{title:`${a[0].toUpperCase()}${a.slice(1)}s`})}),"extractor");m("extractemails",/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,"email address",e=>e.toLowerCase()),m("extracturls",/https?:\/\/[^\s<>"')]+/gi,"link",e=>e.replace(/[.,;:!?]+$/,"")),m("extractnumbers",/-?\d+(?:,\d{3})*(?:\.\d+)?/g,"number"),o("hexcolor",{cat:"tools",usage:"hexcolor <#ff8800 | 255,136,0>",desc:"Convert a colour between HEX, RGB and HSL."},async e=>{const t=parseColor(p(e,"hexcolor #ff8800"));if(!t)throw new UserError("Give a colour like *#ff8800*, *f80* or *255,136,0*.");const[a,n,s]=rgbToHsl(t);await e.reply([`🎨 HEX: *#${t.map(c=>c.toString(16).padStart(2,"0")).join("").toUpperCase()}*`,`🔴 RGB: *${t.join(", ")}*`,`🌈 HSL: *${a}°, ${n}%, ${s}%*`].join(`
+`),{title:"Colour"})}),o("ipcalc",{cat:"tools",usage:"ipcalc <ip>/<prefix>",desc:"IPv4 subnet calculator: network, broadcast, mask, usable hosts."},async e=>{const t=ipcalc(p(e,"ipcalc 192.168.1.10/24"));if(!t)throw new UserError(`Give an IPv4 address with an optional prefix, e.g. *${r(e)}ipcalc 10.0.0.5/22*`);await e.reply([`🌐 ${t.ip}/${t.prefix}`,`🎭 Mask: *${t.mask}*`,`🏠 Network: *${t.network}*`,`📣 Broadcast: *${t.broadcast}*`,`➡️ Hosts: *${t.first}* – *${t.last}*`,`👥 Usable hosts: *${t.hosts.toLocaleString("en-US")}*`].join(`
+`),{title:"Subnet"})}),o("urlparse",{cat:"tools",usage:"urlparse <url>",desc:"Break a link into protocol, host, path and query parameters."},async e=>{let t;try{t=new URL(p(e,"urlparse https://example.com/a?b=1"))}catch{throw new UserError("That is not a valid URL (include https://).")}const a=[...t.searchParams.entries()];await e.reply([`🔗 Protocol: *${t.protocol.replace(":","")}*`,`🖥️ Host: *${t.hostname}*${t.port?`  •  Port: *${t.port}*`:""}`,`📂 Path: *${t.pathname}*`,a.length?`❓ Query:
+${a.map(([n,s])=>`   • ${n} = ${s}`).join(`
+`)}`:null,t.hash?`#️⃣ Fragment: *${t.hash.slice(1)}*`:null].filter(Boolean).join(`
+`),{title:"URL"})}),o("compound",{cat:"tools",usage:"compound <amount> <yearly %> <years> [times per year]",desc:"Compound interest on a lump sum."},async e=>{const[t,a,n,s=12]=e.argv.map(num);if(![t,a,n,s].every(Number.isFinite)||t<=0||a<0||n<=0||n>100||s<1||s>365)throw new UserError(`Usage: *${r(e)}compound 100k 10 5*  (amount, yearly %, years, optional compounds per year — default 12)`);const c=t*(1+a/100/s)**(s*n);await e.reply([`🌱 *${i(e)} ${money(t)}* at *${a}%* for *${n} years* (compounded ${s}×/year)`,`🎯 Grows to: *${i(e)} ${money(c)}*`,`📈 Interest earned: *${i(e)} ${money(c-t)}*`].join(`
+`),{title:"Compound interest"})}),o("tip",{cat:"tools",usage:"tip <bill> [tip %]",desc:"Work out a tip and the total (default 10%)."},async e=>{const[t,a=10]=e.argv.map(num);if(!Number.isFinite(t)||!Number.isFinite(a)||t<=0||a<0||a>100)throw new UserError(`Usage: *${r(e)}tip 3500 10*`);await e.reply([`🧾 Bill: *${i(e)} ${money(t)}*`,`💝 Tip (${a}%): *${i(e)} ${money(t*a/100)}*`,`✅ Total: *${i(e)} ${money(t*(1+a/100))}*`].join(`
+`),{title:"Tip"})}),o("discount",{cat:"tools",usage:"discount <price> <off %> [extra off %]",desc:"Price after a discount (second discount stacks)."},async e=>{const[t,a,n=0]=e.argv.map(num);if(![t,a,n].every(Number.isFinite)||t<0||a<0||a>100||n<0||n>100)throw new UserError(`Usage: *${r(e)}discount 2500 20*  or  *${r(e)}discount 2500 20 10* (20% then another 10%)`);const s=t*(1-a/100)*(1-n/100);await e.reply([`🏷️ Price: *${i(e)} ${money(t)}*  −${a}%${n?` −${n}%`:""}`,`💳 You pay: *${i(e)} ${money(s)}*`,`🎉 You save: *${i(e)} ${money(t-s)}* (${money((1-s/t)*100||0,1)}%)`].join(`
+`),{title:"Discount"})}),o("percent",{cat:"tools",usage:"percent 15 of 2000  •  percent 300 is 2000",desc:"X% of Y, or what percent one number is of another."},async e=>{const t=p(e,"percent 15 of 2000").toLowerCase();let a=t.match(/^(\S+)\s+of\s+(\S+)$/);if(a){const[n,s]=[num(a[1]),num(a[2])];if(Number.isFinite(n)&&Number.isFinite(s))return e.reply(`📐 *${n}%* of *${money(s,2)}* = *${money(s*n/100)}*`,{title:"Percent"})}if(a=t.match(/^(\S+)\s+is\s+(\S+)$/),a){const[n,s]=[num(a[1]),num(a[2])];if(Number.isFinite(n)&&Number.isFinite(s)&&s!==0)return e.reply(`📐 *${money(n)}* is *${money(n/s*100)}%* of *${money(s)}*`,{title:"Percent"})}throw new UserError(`Usage: *${r(e)}percent 15 of 2000*  or  *${r(e)}percent 300 is 2000*`)}),o("percentchange",{cat:"tools",usage:"percentchange <old> <new>",desc:"Percentage increase or decrease between two numbers."},async e=>{const[t,a]=e.argv.map(num);if(![t,a].every(Number.isFinite)||t===0)throw new UserError(`Usage: *${r(e)}percentchange 80 100*  (old value cannot be 0)`);const n=(a-t)/Math.abs(t)*100;await e.reply(`${n>=0?"📈 Increase":"📉 Decrease"} of *${money(Math.abs(n))}%*
+${money(t)} → ${money(a)}  (${n>=0?"+":"−"}${money(Math.abs(a-t))})`,{title:"Percent change"})}),o("roi",{cat:"tools",usage:"roi <amount invested> <amount returned>",desc:"Return on investment."},async e=>{const[t,a]=e.argv.map(num);if(![t,a].every(Number.isFinite)||t<=0||a<0)throw new UserError(`Usage: *${r(e)}roi 50000 65000*`);await e.reply([`💼 Invested: *${i(e)} ${money(t)}*`,`💵 Returned: *${i(e)} ${money(a)}*`,`${a>=t?"✅ Profit":"⚠️ Loss"}: *${i(e)} ${money(Math.abs(a-t))}*`,`📊 ROI: *${money((a-t)/t*100)}%*`].join(`
+`),{title:"ROI"})}),o("margin",{cat:"tools",usage:"margin <cost> <selling price>",desc:"Profit, profit margin and markup."},async e=>{const[t,a]=e.argv.map(num);if(![t,a].every(Number.isFinite)||t<0||a<=0)throw new UserError(`Usage: *${r(e)}margin 700 1000*  (cost, selling price)`);await e.reply([`🛒 Cost: *${i(e)} ${money(t)}*  →  Price: *${i(e)} ${money(a)}*`,`💰 Profit: *${i(e)} ${money(a-t)}*`,`📊 Margin: *${money((a-t)/a*100)}%*  (of the price)`,`📈 Markup: *${t?money((a-t)/t*100)+"%":"n/a"}*  (on the cost)`].join(`
+`),{title:"Margin"})}),o("breakeven",{cat:"tools",usage:"breakeven <fixed costs> <price per unit> <cost per unit>",desc:"How many units you must sell to cover your costs."},async e=>{const[t,a,n]=e.argv.map(num);if(![t,a,n].every(Number.isFinite)||t<0||a<=0||n<0)throw new UserError(`Usage: *${r(e)}breakeven 30000 500 300*  (fixed costs, price per unit, cost per unit)`);if(a<=n)throw new UserError("Your price must be higher than your cost per unit, otherwise you never break even.");const s=Math.ceil(t/(a-n));await e.reply([`⚖️ Each unit earns *${i(e)} ${money(a-n)}*`,`📦 Break-even at *${s.toLocaleString("en-US")} units*`,`💵 That is *${i(e)} ${money(s*a)}* in sales`].join(`
+`),{title:"Break-even"})}),o("workdays",{cat:"tools",usage:"workdays <start date> [end date]",desc:"Working days (Mon–Fri) between two dates, both included."},async e=>{const t=parseDate(e.argv[0]),a=e.argv[1]?parseDate(e.argv[1]):todayUtc(e);if(!t||!a)throw new UserError(`Usage: *${r(e)}workdays 2026-11-01 2026-12-31*  (one date counts to today). Public holidays are not excluded.`);const[n,s]=t<=a?[t,a]:[a,t];if(dayDiff(n,s)>36600)throw new UserError("That range is over 100 years — please narrow it.");const c=dayDiff(n,s)+1,y=businessDays(n,s);await e.reply([`📆 ${fmtDate(n)} → ${fmtDate(s)}`,`💼 Working days: *${y}*`,`🛋️ Weekend days: *${c-y}*`,`🗓️ Total days: *${c}*`,"_Public holidays are not excluded._"].join(`
+`),{title:"Working days"})}),o("weeknum",{cat:"tools",usage:"weeknum [date]",desc:"ISO week number of a date (default today)."},async e=>{const t=e.argv[0]?parseDate(e.argv[0]):todayUtc(e);if(!t)throw new UserError(`Usage: *${r(e)}weeknum 2026-12-25*`);const a=isoWeek(t);await e.reply(`🗓️ ${fmtDate(t)}
+ISO week *${a.week}* of *${a.year}*`,{title:"Week number"})}),o("dayofweek",{cat:"tools",usage:"dayofweek <date>",desc:"Which weekday a date falls on, plus day-of-year."},async e=>{const t=parseDate(e.argv[0]);if(!t)throw new UserError(`Usage: *${r(e)}dayofweek 2030-01-01* (or 01/01/2030)`);const a=t.getUTCFullYear(),n=dayDiff(new Date(Date.UTC(a,0,1)),t)+1,s=dayDiff(new Date(Date.UTC(a,0,1)),new Date(Date.UTC(a+1,0,1)));await e.reply(`📅 *${WEEKDAYS[t.getUTCDay()]}*
+${fmtDate(t)}
+Day *${n}* of ${s} (${s-n} left in the year)`,{title:"Day of week"})}),o("leapyear",{cat:"tools",usage:"leapyear [year]",desc:"Is it a leap year? Shows the next one too."},async e=>{const t=e.argv[0]?Number(e.argv[0]):Number(todayUtc(e).getUTCFullYear());if(!Number.isInteger(t)||t<1||t>9999)throw new UserError(`Usage: *${r(e)}leapyear 2028*`);const a=u(s=>s%4===0&&s%100!==0||s%400===0,"leap");let n=t+1;for(;!a(n);)n++;await e.reply(`${a(t)?"✅":"❌"} *${t}* ${a(t)?"is":"is not"} a leap year.
+➡️ Next leap year: *${n}*`,{title:"Leap year"})}),o("sleepcalc",{cat:"tools",usage:"sleepcalc wake 06:30  •  sleepcalc bed 22:30  •  sleepcalc now",desc:"Best bedtimes or wake-up times using 90-minute sleep cycles."},async e=>{const t=(e.argv[0]||"").toLowerCase();let a;if(t==="now"){const n=require("../lib/util").tzParts(e.tz());a=parseClock(`${n.time}`)}else a=parseClock(e.argv[1]);if(!["wake","bed","now"].includes(t)||a===null)throw new UserError(`Usage: *${r(e)}sleepcalc wake 06:30*  (when to go to bed)  •  *${r(e)}sleepcalc bed 22:30*  (when to wake up)  •  *${r(e)}sleepcalc now*
+Assumes about 15 minutes to fall asleep.`);if(t==="wake")return e.reply(`⏰ To wake at *${hhmm(a)}*, fall asleep at one of these (go to bed ~15 min earlier):
+${[6,5,4].map(n=>`🛏️ *${hhmm(a-n*90-15)}*  — ${n} cycles (${n*1.5} h)`).join(`
+`)}`,{title:"Sleep calculator"});await e.reply(`🛏️ Going to bed at *${hhmm(a)}*, wake up at one of these:
+${[4,5,6].map(n=>`⏰ *${hhmm(a+15+n*90)}*  — ${n} cycles (${n*1.5} h)`).join(`
+`)}`,{title:"Sleep calculator"})}),o("generation",{cat:"tools",usage:"generation <birth year>",desc:"Which generation a birth year belongs to."},async e=>{const t=Number(String(e.argv[0]||"").slice(0,4)),a=todayUtc(e).getUTCFullYear();if(!Number.isInteger(t)||t<1800||t>a)throw new UserError(`Usage: *${r(e)}generation 1999*`);await e.reply(`👥 Born in *${t}* → *${generation(t)}*
+_(Pew Research year ranges.)_`,{title:"Generation"})}),o("birthstone",{cat:"tools",usage:"birthstone <month name or number>",desc:"The birthstone for a month."},async e=>{const t=(e.argv[0]||"").toLowerCase();let a=/^\d+$/.test(t)?Number(t)-1:MONTHS.findIndex(n=>t.length>=3&&n.startsWith(t));if(!(a>=0&&a<12))throw new UserError(`Usage: *${r(e)}birthstone march*  or  *${r(e)}birthstone 3*`);await e.reply(`💎 ${MONTHS[a][0].toUpperCase()+MONTHS[a].slice(1)}: *${STONES[a]}*`,{title:"Birthstone"})}),o("temp",{cat:"tools",usage:"temp <value><C|F|K>",desc:"Convert a temperature between Celsius, Fahrenheit and Kelvin."},async e=>{const t=String(e.args||"").trim().match(/^(-?\d+(?:\.\d+)?)\s*°?\s*([cfk])$/i);if(!t)throw new UserError(`Usage: *${r(e)}temp 36.6c*  or  *${r(e)}temp 98f*  or  *${r(e)}temp 300k*`);const a=Number(t[1]),n=t[2].toLowerCase(),s=n==="c"?a:n==="f"?(a-32)*5/9:a-273.15;if(s<-273.15)throw new UserError("That is below absolute zero.");await e.reply(`🌡️ *${s.toFixed(2)} °C*
+🌡️ *${(s*9/5+32).toFixed(2)} °F*
+🌡️ *${(s+273.15).toFixed(2)} K*`,{title:"Temperature"})})},module.exports.__test={toUwu,toLeet,toPig,parseColor,rgbToHsl,ipcalc,isoWeek,businessDays,hhmm,parseClock,generation};

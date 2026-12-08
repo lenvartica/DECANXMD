@@ -1,30 +1,9 @@
-'use strict';
-const { UserError, bold } = require('../lib/util');
+/* (c) DECAN KONNECT - Lenny. All rights reserved. */
+"use strict";var d=Object.defineProperty;var m=(s,c)=>d(s,"name",{value:c,configurable:!0});const{UserError,bold}=require("../lib/util");module.exports=({def:s})=>{const c=m(()=>require("./index"),"idx");s("plugin",{cat:"plugin",owner:!0,core:!0,usage:"plugin [category | command]",desc:'List command categories, or the commands in one. Categories can be switched off with "remove".'},async e=>{const{categories:t,registry:o}=c(),i=e.get("disabledCats",[]),n=e.argv[0]?.toLowerCase();if(!n)return e.reply([...t.entries()].sort(([a],[g])=>a.localeCompare(g)).map(([a,g])=>`${i.includes(a)?"⛔":"✅"} ${bold(a)} — ${g.length} command(s)`).join(`
+`)+`
 
-module.exports = ({ def }) => {
-  const idx = () => require('./index');
-
-  def('plugin', { cat: 'plugin', owner: true, core: true, usage: 'plugin [category | command]', desc: 'List command categories, or the commands in one. Categories can be switched off with "remove".' }, async ctx => {
-    const { categories, registry } = idx();
-    const offCats = ctx.get('disabledCats', []);
-    const a = ctx.argv[0]?.toLowerCase();
-    if (!a) {
-      return ctx.reply([...categories.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([c, list]) => `${offCats.includes(c) ? '⛔' : '✅'} ${bold(c)} — ${list.length} command(s)`).join('\n') +
-        `\n\nSee one: *${ctx.var('PREFIX')}plugin <category>*\nSwitch off: *${ctx.var('PREFIX')}remove <category>*\nSwitch on: *${ctx.var('PREFIX')}remove <category> on*`, { title: 'Plugins' });
-    }
-    if (categories.has(a)) return ctx.reply(categories.get(a).map(d => `• ${bold(d.name)} — ${d.desc || ''}`).join('\n'), { title: `${a} plugin` });
-    const d = registry.get(a);
-    if (d) return ctx.reply(`${bold(d.name)} belongs to the *${d.cat}* plugin.\n${d.desc || ''}`);
-    throw new UserError('No such plugin or command.');
-  });
-
-  def('remove', { cat: 'plugin', owner: true, core: true, usage: 'remove <category> [on]', desc: 'Switch a whole command category off (or back on with "on").' }, async ctx => {
-    const { categories } = idx();
-    const a = ctx.argv[0]?.toLowerCase();
-    if (!a || !categories.has(a)) throw new UserError(`Pick a category: ${[...categories.keys()].join(', ')}`);
-    if (['plugin', 'vars'].includes(a)) throw new UserError('That category is needed to manage the bot and cannot be switched off.');
-    const on = /^on$/i.test(ctx.argv[1] || '');
-    ctx.update('disabledCats', [], l => { const i = l.indexOf(a); if (on && i >= 0) l.splice(i, 1); if (!on && i < 0) l.push(a); });
-    await ctx.reply(on ? `✅ *${a}* commands are back on.` : `⛔ *${a}* commands are switched off. Bring them back with *${ctx.var('PREFIX')}remove ${a} on*`);
-  });
-};
+See one: *${e.var("PREFIX")}plugin <category>*
+Switch off: *${e.var("PREFIX")}remove <category>*
+Switch on: *${e.var("PREFIX")}remove <category> on*`,{title:"Plugins"});if(t.has(n))return e.reply(t.get(n).map(a=>`• ${bold(a.name)} — ${a.desc||""}`).join(`
+`),{title:`${n} plugin`});const r=o.get(n);if(r)return e.reply(`${bold(r.name)} belongs to the *${r.cat}* plugin.
+${r.desc||""}`);throw new UserError("No such plugin or command.")}),s("remove",{cat:"plugin",owner:!0,core:!0,usage:"remove <category> [on]",desc:'Switch a whole command category off (or back on with "on").'},async e=>{const{categories:t}=c(),o=e.argv[0]?.toLowerCase();if(!o||!t.has(o))throw new UserError(`Pick a category: ${[...t.keys()].join(", ")}`);if(["plugin","vars"].includes(o))throw new UserError("That category is needed to manage the bot and cannot be switched off.");const i=/^on$/i.test(e.argv[1]||"");e.update("disabledCats",[],n=>{const r=n.indexOf(o);i&&r>=0&&n.splice(r,1),!i&&r<0&&n.push(o)}),await e.reply(i?`✅ *${o}* commands are back on.`:`⛔ *${o}* commands are switched off. Bring them back with *${e.var("PREFIX")}remove ${o} on*`)})};

@@ -7,12 +7,9 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "check": "node scripts/check.js",
-    "selftest": "node scripts/selftest.js",
-    "test": "node scripts/check.js && node scripts/selftest.js && node --test tests/v120.test.js tests/v120b.test.js tests/v120c.test.js tests/v120d.test.js tests/terminal.test.js tests/baileys-patch.test.js",
-    "protect": "node scripts/build-protected.js",
     "terminal": "node terminal.js",
-    "panel": "node index.js"
+    "panel": "node index.js",
+    "pairsite": "node pair-server.js"
   },
   "engines": {
     "node": ">=20.6"

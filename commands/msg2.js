@@ -1,159 +1,21 @@
-'use strict';
-/** Messaging + time tools: reply edit pin unpin typing recording contact location remind timer countdown stopwatch calendar note notes */
-const U = require('../lib/util');
-const { UserError, bold, sleep } = U;
+/* (c) DECAN KONNECT - Lenny. All rights reserved. */
+"use strict";var D=Object.defineProperty;var h=(l,r)=>D(l,"name",{value:r,configurable:!0});const U=require("../lib/util"),{UserError,bold,sleep}=U;module.exports=({def:l})=>{const r=h(e=>e.var("PREFIX"),"P"),w=h((e,t)=>{if(!e.quoted)throw new UserError(t);return e.quoted},"needQuoted");l("reply",{cat:"whatsapp",owner:!0,usage:"reply <text> (reply to a message)",desc:"Send a message that quotes the message you replied to."},async e=>{const t=w(e,`Reply to a message with *${r(e)}reply your text*.`),n=e.args.trim();if(!n)throw new UserError(`Write the text: *${r(e)}reply Thanks, noted!*`);await e.sendTo(e.chat,{text:n},{quoted:{key:t.key,message:t.message}})}),l("edit",{cat:"whatsapp",owner:!0,usage:"edit <new text> (reply to a message the bot sent)",desc:"Change the text of a message the bot sent earlier."},async e=>{const t=w(e,`Reply to one of my messages with *${r(e)}edit new text*.`);if(!t.key.fromMe)throw new UserError("I can only edit messages that I sent myself.");const n=e.args.trim();if(!n)throw new UserError(`Write the new text: *${r(e)}edit Updated text*`);await e.sock.sendMessage(e.chat,{text:n,edit:t.key}).catch(a=>{throw new UserError("WhatsApp would not edit that message ("+String(a.message).slice(0,60)+"). Messages can be edited for 15 minutes.")})});const y={"24h":86400,"1d":86400,"7d":604800,"1w":604800,"30d":2592e3,"1m":2592e3};l("pin",{cat:"whatsapp",usage:"pin [24h|7d|30d] (reply to a message)",desc:"Pin a message in this chat (default 7 days). Group admins and the owner."},async e=>{const t=w(e,`Reply to the message you want to pin with *${r(e)}pin*.`);if(e.isGroup&&!e.isOwner&&!await e.admin())throw new UserError("🛡️ Only group admins can pin messages.");if(!e.isGroup&&!e.isOwner)throw new UserError("🔒 Only the bot owner can pin messages here.");const n=y[(e.argv[0]||"7d").toLowerCase()];if(!n)throw new UserError("Choose 24h, 7d or 30d.");await e.sock.sendMessage(e.chat,{pin:t.key,type:1,time:n}).catch(a=>{throw new UserError("WhatsApp refused to pin it ("+String(a.message).slice(0,60)+"). In groups I may need to be an admin.")}),await e.react("📌")}),l("unpin",{cat:"whatsapp",usage:"unpin (reply to the pinned message)",desc:"Remove a pinned message."},async e=>{const t=w(e,`Reply to the pinned message with *${r(e)}unpin*.`);if(e.isGroup&&!e.isOwner&&!await e.admin())throw new UserError("🛡️ Only group admins can unpin messages.");if(!e.isGroup&&!e.isOwner)throw new UserError("🔒 Only the bot owner can unpin messages here.");await e.sock.sendMessage(e.chat,{pin:t.key,type:2,time:86400}).catch(n=>{throw new UserError("WhatsApp refused to unpin it ("+String(n.message).slice(0,60)+").")}),await e.react("✅")});for(const[e,t,n]of[["typing","composing","⌨️"],["recording","recording","🎙️"]])l(e,{cat:"whatsapp",owner:!0,usage:`${e} [seconds up to 60]`,desc:`Show "${t==="composing"?"typing…":"recording audio…"}" in this chat for a while.`},async a=>{const s=Math.min(60,Math.max(2,parseInt(a.argv[0],10)||8));await a.sock.sendPresenceUpdate(t,a.chat),setTimeout(()=>a.sock.sendPresenceUpdate("paused",a.chat).catch(()=>{}),s*1e3),await a.react(n)});l(["contact","vcard"],{cat:"whatsapp",usage:"contact <number> [name]",desc:"Send a phone number as a contact card."},async e=>{const t=(e.argv[0]||"").replace(/\D/g,"");if(t.length<7||t.length>15)throw new UserError(`Give a number with country code: *${r(e)}contact 254712345678 Brian*`);const n=e.argv.slice(1).join(" ")||"+"+t,a=`BEGIN:VCARD
+VERSION:3.0
+FN:${n}
+TEL;type=CELL;type=VOICE;waid=${t}:+${t}
+END:VCARD`;await e.sendTo(e.chat,{contacts:{displayName:n,contacts:[{vcard:a}]}},{quoted:e.msg})}),l(["location","loc","sendlocation"],{cat:"whatsapp",heavy:!0,usage:"location <place> • location -1.2921,36.8219 [name]",desc:"Send a map pin for a place name or coordinates."},async e=>{const t=e.input().trim();if(!t)throw new UserError(`Give a place or coordinates: *${r(e)}location Meru town*`);let n,a,s="",o="";const i=t.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*(.*)$/);if(i)n=+i[1],a=+i[2],s=i[3]||"Location";else{const d=await U.getJson("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(t),{timeout:12e3,headers:{"user-agent":"DecanBot/1.0 (WhatsApp bot)"}});if(!d?.[0])throw new UserError("I could not find that place. Try a more specific name.");n=+d[0].lat,a=+d[0].lon,s=String(d[0].display_name).split(",")[0],o=String(d[0].display_name).slice(0,120)}if(!(Math.abs(n)<=90&&Math.abs(a)<=180))throw new UserError("Those coordinates are out of range.");await e.sendTo(e.chat,{location:{degreesLatitude:n,degreesLongitude:a,name:s,address:o}},{quoted:e.msg})});function c(e,t,n){if(t<5e3||t>30*864e5)throw new UserError("Choose a time between 5 seconds and 30 days, for example 10m, 2h, 1d or 1h30m.");if(e.get("reminders",[]).filter(o=>o.by===e.senderNum).length>=10&&!e.isOwner)throw new UserError("You already have 10 reminders waiting.");const s=Date.now()+t;return e.update("reminders",[],o=>{o.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:s,chat:e.chat,text:n,by:e.senderNum})}),s}h(c,"schedule"),l("remind",{cat:"schedule",usage:"remind <time> <message>  e.g. remind 30m call mum",desc:"Remind you (or this chat) after a delay. Times: 30s, 10m, 2h, 1d, 1h30m."},async e=>{const t=U.parseDuration(e.argv[0]||""),n=e.argv.slice(1).join(" ").trim();if(!t||!n)throw new UserError(`Format: *${r(e)}remind 30m call mum*`);const a=c(e,t,`@${e.senderNum} ${n}`);await e.reply(`⏰ I will remind you in ${bold(U.fmtDur(t/1e3))}
+📝 ${n}`,{title:"Reminder set"})}),l("timer",{cat:"schedule",usage:"timer <time> [label]  e.g. timer 10m pasta",desc:"A countdown timer: I message you when time is up."},async e=>{const t=U.parseDuration(e.argv[0]||"");if(!t)throw new UserError(`Format: *${r(e)}timer 10m pasta*`);c(e,t,`⏱️ Time is up! ${e.argv.slice(1).join(" ")||""}`.trim()),await e.reply(`⏱️ Timer started: ${bold(U.fmtDur(t/1e3))}${e.argv[1]?`
+🏷️ ${e.argv.slice(1).join(" ")}`:""}`,{title:"Timer"})}),l("countdown",{cat:"schedule",usage:"countdown <YYYY-MM-DD> [event name]",desc:"How long until a date. Example: countdown 2026-12-25 Christmas"},async e=>{const t=(e.argv[0]||"").match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/);if(!t)throw new UserError(`Format: *${r(e)}countdown 2026-12-25 Christmas*`);const n=Date.UTC(+t[1],+t[2]-1,+t[3],+(t[4]||0),+(t[5]||0));if(Number.isNaN(n))throw new UserError("That date is not valid.");const a=n-Date.now(),s=e.argv.slice(1).join(" ")||e.argv[0];if(a<0)return e.reply(`🎉 ${bold(s)} was ${Math.floor(-a/864e5)} day(s) ago.`,{title:"Countdown"});const o=Math.floor(a/864e5),i=Math.floor(a%864e5/36e5),d=Math.floor(a%36e5/6e4);await e.reply(`⏳ ${bold(s)}
 
-module.exports = ({ def }) => {
-  const P = ctx => ctx.var('PREFIX');
-  const needQuoted = (ctx, what) => { if (!ctx.quoted) throw new UserError(what); return ctx.quoted; };
+${bold(String(o))} days, ${i} hours, ${d} minutes
+(${Math.floor(o/7)} weeks and ${o%7} days)`,{title:"Countdown"})}),l(["stopwatch","sw"],{cat:"schedule",usage:"stopwatch start|lap|stop",desc:"A personal stopwatch with laps."},async e=>{const t=e.rt.stopwatch||=new Map,n=e.chat+"|"+e.senderNum,a=(e.argv[0]||"start").toLowerCase(),s=t.get(n),o=h(i=>{const d=i/1e3,m=Math.floor(d/60);return`${m?m+"m ":""}${(d%60).toFixed(1)}s`},"f");if(a==="start"){if(s)throw new UserError(`It is already running (${o(Date.now()-s.t0)}). Use *${r(e)}stopwatch lap* or *stop*.`);return t.set(n,{t0:Date.now(),laps:[]}),e.reply("▶️ Stopwatch started.",{title:"Stopwatch"})}if(!s)throw new UserError(`Start it first with *${r(e)}stopwatch start*.`);if(a==="lap"){const i=s.laps.at(-1)||s.t0;return s.laps.push(Date.now()),e.reply(`🏁 Lap ${s.laps.length}: ${bold(o(Date.now()-i))}
+Total: ${o(Date.now()-s.t0)}`,{title:"Stopwatch"})}if(a==="stop"){t.delete(n);const i=s.laps.map((d,m)=>`Lap ${m+1}: ${o(d-(s.laps[m-1]||s.t0))}`);return e.reply(`⏹️ Stopped at ${bold(o(Date.now()-s.t0))}${i.length?`
 
-  def('reply', { cat: 'whatsapp', owner: true, usage: 'reply <text> (reply to a message)', desc: 'Send a message that quotes the message you replied to.' }, async ctx => {
-    const q = needQuoted(ctx, `Reply to a message with *${P(ctx)}reply your text*.`);
-    const t = ctx.args.trim();
-    if (!t) throw new UserError(`Write the text: *${P(ctx)}reply Thanks, noted!*`);
-    await ctx.sendTo(ctx.chat, { text: t }, { quoted: { key: q.key, message: q.message } });
-  });
+`+i.join(`
+`):""}`,{title:"Stopwatch"})}throw new UserError("Use start, lap or stop.")}),l(["calendar","cal"],{cat:"schedule",usage:"calendar [month] [year]",desc:"A month calendar with today marked. Example: calendar 12 2026"},async e=>{const t=e.tz(),n=new Date(new Intl.DateTimeFormat("en-CA",{timeZone:t}).format(new Date)+"T00:00:00Z");let a=n.getUTCMonth()+1,s=n.getUTCFullYear();const o=e.argv.map(Number).filter(p=>Number.isFinite(p));o[0]&&(o[0]>=1&&o[0]<=12?a=o[0]:o[0]>1900&&(s=o[0])),o[1]>1900&&o[1]<3e3&&(s=o[1]);const i=new Date(Date.UTC(s,a-1,1)),d=new Date(Date.UTC(s,a,0)).getUTCDate(),m=(i.getUTCDay()+6)%7,$=s===n.getUTCFullYear()&&a===n.getUTCMonth()+1;let g=`Mo Tu We Th Fr Sa Su
+`+"   ".repeat(m);for(let p=1;p<=d;p++)g+=String(p).padStart(2)+((m+p)%7===0?`
+`:" ");await e.reply("```\n"+g.trimEnd()+"\n```"+($?`
+📍 Today is ${n.toLocaleString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}`:""),{title:i.toLocaleString("en-GB",{month:"long",year:"numeric",timeZone:"UTC"})})});const u=h(e=>e.get("notes",{})[e.senderNum]||[],"notesOf"),f=h((e,t)=>e.reply(t.length?t.map((n,a)=>`${a+1}. ${n.t}`).join(`
+`)+`
 
-  def('edit', { cat: 'whatsapp', owner: true, usage: 'edit <new text> (reply to a message the bot sent)', desc: 'Change the text of a message the bot sent earlier.' }, async ctx => {
-    const q = needQuoted(ctx, `Reply to one of my messages with *${P(ctx)}edit new text*.`);
-    if (!q.key.fromMe) throw new UserError('I can only edit messages that I sent myself.');
-    const t = ctx.args.trim();
-    if (!t) throw new UserError(`Write the new text: *${P(ctx)}edit Updated text*`);
-    await ctx.sock.sendMessage(ctx.chat, { text: t, edit: q.key }).catch(e => { throw new UserError('WhatsApp would not edit that message (' + String(e.message).slice(0, 60) + '). Messages can be edited for 15 minutes.'); });
-  });
-
-  const DUR = { '24h': 86400, '1d': 86400, '7d': 604800, '1w': 604800, '30d': 2592000, '1m': 2592000 };
-  def('pin', { cat: 'whatsapp', usage: 'pin [24h|7d|30d] (reply to a message)', desc: 'Pin a message in this chat (default 7 days). Group admins and the owner.' }, async ctx => {
-    const q = needQuoted(ctx, `Reply to the message you want to pin with *${P(ctx)}pin*.`);
-    if (ctx.isGroup && !ctx.isOwner && !(await ctx.admin())) throw new UserError('🛡️ Only group admins can pin messages.');
-    else if (!ctx.isGroup && !ctx.isOwner) throw new UserError('🔒 Only the bot owner can pin messages here.');
-    const time = DUR[(ctx.argv[0] || '7d').toLowerCase()];
-    if (!time) throw new UserError('Choose 24h, 7d or 30d.');
-    await ctx.sock.sendMessage(ctx.chat, { pin: q.key, type: 1, time }).catch(e => { throw new UserError('WhatsApp refused to pin it (' + String(e.message).slice(0, 60) + '). In groups I may need to be an admin.'); });
-    await ctx.react('📌');
-  });
-  def('unpin', { cat: 'whatsapp', usage: 'unpin (reply to the pinned message)', desc: 'Remove a pinned message.' }, async ctx => {
-    const q = needQuoted(ctx, `Reply to the pinned message with *${P(ctx)}unpin*.`);
-    if (ctx.isGroup && !ctx.isOwner && !(await ctx.admin())) throw new UserError('🛡️ Only group admins can unpin messages.');
-    else if (!ctx.isGroup && !ctx.isOwner) throw new UserError('🔒 Only the bot owner can unpin messages here.');
-    await ctx.sock.sendMessage(ctx.chat, { pin: q.key, type: 2, time: 86400 }).catch(e => { throw new UserError('WhatsApp refused to unpin it (' + String(e.message).slice(0, 60) + ').'); });
-    await ctx.react('✅');
-  });
-
-  for (const [name, state, icon] of [['typing', 'composing', '⌨️'], ['recording', 'recording', '🎙️']]) {
-    def(name, { cat: 'whatsapp', owner: true, usage: `${name} [seconds up to 60]`, desc: `Show "${state === 'composing' ? 'typing…' : 'recording audio…'}" in this chat for a while.` }, async ctx => {
-      const s = Math.min(60, Math.max(2, parseInt(ctx.argv[0], 10) || 8));
-      await ctx.sock.sendPresenceUpdate(state, ctx.chat);
-      setTimeout(() => ctx.sock.sendPresenceUpdate('paused', ctx.chat).catch(() => {}), s * 1000);
-      await ctx.react(icon);
-    });
-  }
-
-  def(['contact', 'vcard'], { cat: 'whatsapp', usage: 'contact <number> [name]', desc: 'Send a phone number as a contact card.' }, async ctx => {
-    const num = (ctx.argv[0] || '').replace(/\D/g, '');
-    if (num.length < 7 || num.length > 15) throw new UserError(`Give a number with country code: *${P(ctx)}contact 254712345678 Brian*`);
-    const name = ctx.argv.slice(1).join(' ') || '+' + num;
-    const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nTEL;type=CELL;type=VOICE;waid=${num}:+${num}\nEND:VCARD`;
-    await ctx.sendTo(ctx.chat, { contacts: { displayName: name, contacts: [{ vcard }] } }, { quoted: ctx.msg });
-  });
-
-  def(['location', 'loc', 'sendlocation'], { cat: 'whatsapp', heavy: true, usage: 'location <place> • location -1.2921,36.8219 [name]', desc: 'Send a map pin for a place name or coordinates.' }, async ctx => {
-    const t = ctx.input().trim();
-    if (!t) throw new UserError(`Give a place or coordinates: *${P(ctx)}location Meru town*`);
-    let lat, lng, name = '', addr = '';
-    const m = t.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*(.*)$/);
-    if (m) { lat = +m[1]; lng = +m[2]; name = m[3] || 'Location'; }
-    else {
-      const j = await U.getJson('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(t), { timeout: 12000, headers: { 'user-agent': 'DecanBot/1.0 (WhatsApp bot)' } });
-      if (!j?.[0]) throw new UserError('I could not find that place. Try a more specific name.');
-      lat = +j[0].lat; lng = +j[0].lon; name = String(j[0].display_name).split(',')[0]; addr = String(j[0].display_name).slice(0, 120);
-    }
-    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) throw new UserError('Those coordinates are out of range.');
-    await ctx.sendTo(ctx.chat, { location: { degreesLatitude: lat, degreesLongitude: lng, name, address: addr } }, { quoted: ctx.msg });
-  });
-
-  /* ---------------- reminders & timers (shared store with .reminder) ---------------- */
-  function schedule(ctx, ms, text) {
-    if (ms < 5000 || ms > 30 * 86400000) throw new UserError('Choose a time between 5 seconds and 30 days, for example 10m, 2h, 1d or 1h30m.');
-    const mine = ctx.get('reminders', []).filter(r => r.by === ctx.senderNum).length;
-    if (mine >= 10 && !ctx.isOwner) throw new UserError('You already have 10 reminders waiting.');
-    const at = Date.now() + ms;
-    ctx.update('reminders', [], l => { l.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at, chat: ctx.chat, text, by: ctx.senderNum }); });
-    return at;
-  }
-  def('remind', { cat: 'schedule', usage: 'remind <time> <message>  e.g. remind 30m call mum', desc: 'Remind you (or this chat) after a delay. Times: 30s, 10m, 2h, 1d, 1h30m.' }, async ctx => {
-    const ms = U.parseDuration(ctx.argv[0] || '');
-    const text = ctx.argv.slice(1).join(' ').trim();
-    if (!ms || !text) throw new UserError(`Format: *${P(ctx)}remind 30m call mum*`);
-    const at = schedule(ctx, ms, `@${ctx.senderNum} ${text}`);
-    await ctx.reply(`⏰ I will remind you in ${bold(U.fmtDur(ms / 1000))}\n📝 ${text}`, { title: 'Reminder set' });
-  });
-  def('timer', { cat: 'schedule', usage: 'timer <time> [label]  e.g. timer 10m pasta', desc: 'A countdown timer: I message you when time is up.' }, async ctx => {
-    const ms = U.parseDuration(ctx.argv[0] || '');
-    if (!ms) throw new UserError(`Format: *${P(ctx)}timer 10m pasta*`);
-    schedule(ctx, ms, `⏱️ Time is up! ${ctx.argv.slice(1).join(' ') || ''}`.trim());
-    await ctx.reply(`⏱️ Timer started: ${bold(U.fmtDur(ms / 1000))}${ctx.argv[1] ? `\n🏷️ ${ctx.argv.slice(1).join(' ')}` : ''}`, { title: 'Timer' });
-  });
-
-  def('countdown', { cat: 'schedule', usage: 'countdown <YYYY-MM-DD> [event name]', desc: 'How long until a date. Example: countdown 2026-12-25 Christmas' }, async ctx => {
-    const m = (ctx.argv[0] || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/);
-    if (!m) throw new UserError(`Format: *${P(ctx)}countdown 2026-12-25 Christmas*`);
-    const target = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
-    if (Number.isNaN(target)) throw new UserError('That date is not valid.');
-    const diff = target - Date.now();
-    const label = ctx.argv.slice(1).join(' ') || ctx.argv[0];
-    if (diff < 0) return ctx.reply(`🎉 ${bold(label)} was ${Math.floor(-diff / 86400000)} day(s) ago.`, { title: 'Countdown' });
-    const d = Math.floor(diff / 86400000), h = Math.floor(diff % 86400000 / 3600000), mi = Math.floor(diff % 3600000 / 60000);
-    await ctx.reply(`⏳ ${bold(label)}\n\n${bold(String(d))} days, ${h} hours, ${mi} minutes\n(${Math.floor(d / 7)} weeks and ${d % 7} days)`, { title: 'Countdown' });
-  });
-
-  def(['stopwatch', 'sw'], { cat: 'schedule', usage: 'stopwatch start|lap|stop', desc: 'A personal stopwatch with laps.' }, async ctx => {
-    const all = (ctx.rt.stopwatch ||= new Map());
-    const key = ctx.chat + '|' + ctx.senderNum;
-    const a = (ctx.argv[0] || 'start').toLowerCase();
-    const cur = all.get(key);
-    const f = ms => { const s = ms / 1000, m = Math.floor(s / 60); return `${m ? m + 'm ' : ''}${(s % 60).toFixed(1)}s`; };
-    if (a === 'start') { if (cur) throw new UserError(`It is already running (${f(Date.now() - cur.t0)}). Use *${P(ctx)}stopwatch lap* or *stop*.`); all.set(key, { t0: Date.now(), laps: [] }); return ctx.reply('▶️ Stopwatch started.', { title: 'Stopwatch' }); }
-    if (!cur) throw new UserError(`Start it first with *${P(ctx)}stopwatch start*.`);
-    if (a === 'lap') { const last = cur.laps.at(-1) || cur.t0; cur.laps.push(Date.now()); return ctx.reply(`🏁 Lap ${cur.laps.length}: ${bold(f(Date.now() - last))}\nTotal: ${f(Date.now() - cur.t0)}`, { title: 'Stopwatch' }); }
-    if (a === 'stop') { all.delete(key); const laps = cur.laps.map((t, i) => `Lap ${i + 1}: ${f(t - (cur.laps[i - 1] || cur.t0))}`); return ctx.reply(`⏹️ Stopped at ${bold(f(Date.now() - cur.t0))}${laps.length ? '\n\n' + laps.join('\n') : ''}`, { title: 'Stopwatch' }); }
-    throw new UserError('Use start, lap or stop.');
-  });
-
-  def(['calendar', 'cal'], { cat: 'schedule', usage: 'calendar [month] [year]', desc: 'A month calendar with today marked. Example: calendar 12 2026' }, async ctx => {
-    const tz = ctx.tz();
-    const now = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date()) + 'T00:00:00Z');
-    let month = now.getUTCMonth() + 1, year = now.getUTCFullYear();
-    const nums = ctx.argv.map(Number).filter(n => Number.isFinite(n));
-    if (nums[0]) { if (nums[0] >= 1 && nums[0] <= 12) month = nums[0]; else if (nums[0] > 1900) year = nums[0]; }
-    if (nums[1] > 1900 && nums[1] < 3000) year = nums[1];
-    const first = new Date(Date.UTC(year, month - 1, 1)), days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-    const offset = (first.getUTCDay() + 6) % 7; // Monday first
-    const isNow = year === now.getUTCFullYear() && month === now.getUTCMonth() + 1;
-    let out = 'Mo Tu We Th Fr Sa Su\n' + '   '.repeat(offset);
-    for (let d = 1; d <= days; d++) {
-      out += String(d).padStart(2) + ((offset + d) % 7 === 0 ? '\n' : ' ');
-    }
-    await ctx.reply('```\n' + out.trimEnd() + '\n```' + (isNow ? `\n📍 Today is ${now.toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}` : ''), { title: first.toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) });
-  });
-
-  /* ---------------- notes ---------------- */
-  const notesOf = ctx => (ctx.get('notes', {})[ctx.senderNum] || []);
-  const showNotes = (ctx, l) => ctx.reply(l.length ? l.map((n, i) => `${i + 1}. ${n.t}`).join('\n') + `\n\nDelete: *${P(ctx)}note del <number>* • Clear all: *${P(ctx)}note clear*` : `No notes yet. Save one: *${P(ctx)}note buy milk*`, { title: `Your notes (${l.length})` });
-  def(['note', 'notes'], { cat: 'personal', usage: 'note <text> • notes • note del <n> • note clear', desc: 'Your private notebook. Save text, list it, delete one or clear all.' }, async ctx => {
-    const a = (ctx.argv[0] || '').toLowerCase();
-    if (ctx.cmd === 'notes' || !ctx.args || a === 'list') return showNotes(ctx, notesOf(ctx));
-    if (a === 'clear') { ctx.update('notes', {}, o => { delete o[ctx.senderNum]; }); return ctx.reply('🗑️ All your notes were deleted.', { title: 'Notes' }); }
-    if (a === 'del' || a === 'delete' || a === 'rm') {
-      const n = parseInt(ctx.argv[1], 10), l = notesOf(ctx);
-      if (!(n >= 1 && n <= l.length)) throw new UserError(`Pick a number from 1 to ${l.length || 1}.`);
-      ctx.update('notes', {}, o => { o[ctx.senderNum].splice(n - 1, 1); });
-      return ctx.reply(`🗑️ Deleted note ${n}.`, { title: 'Notes' });
-    }
-    const t = (a === 'add' ? ctx.args.slice(3) : ctx.args).trim();
-    if (!t) throw new UserError(`Write the note: *${P(ctx)}note buy milk*`);
-    if (notesOf(ctx).length >= 50) throw new UserError('You have 50 notes. Delete some first.');
-    ctx.update('notes', {}, o => { (o[ctx.senderNum] ||= []).push({ t: t.slice(0, 500), at: Date.now() }); });
-    await ctx.reply(`📝 Saved as note ${notesOf(ctx).length}.`, { title: 'Notes' });
-  });
-};
+Delete: *${r(e)}note del <number>* • Clear all: *${r(e)}note clear*`:`No notes yet. Save one: *${r(e)}note buy milk*`,{title:`Your notes (${t.length})`}),"showNotes");l(["note","notes"],{cat:"personal",usage:"note <text> • notes • note del <n> • note clear",desc:"Your private notebook. Save text, list it, delete one or clear all."},async e=>{const t=(e.argv[0]||"").toLowerCase();if(e.cmd==="notes"||!e.args||t==="list")return f(e,u(e));if(t==="clear")return e.update("notes",{},a=>{delete a[e.senderNum]}),e.reply("🗑️ All your notes were deleted.",{title:"Notes"});if(t==="del"||t==="delete"||t==="rm"){const a=parseInt(e.argv[1],10),s=u(e);if(!(a>=1&&a<=s.length))throw new UserError(`Pick a number from 1 to ${s.length||1}.`);return e.update("notes",{},o=>{o[e.senderNum].splice(a-1,1)}),e.reply(`🗑️ Deleted note ${a}.`,{title:"Notes"})}const n=(t==="add"?e.args.slice(3):e.args).trim();if(!n)throw new UserError(`Write the note: *${r(e)}note buy milk*`);if(u(e).length>=50)throw new UserError("You have 50 notes. Delete some first.");e.update("notes",{},a=>{(a[e.senderNum]||=[]).push({t:n.slice(0,500),at:Date.now()})}),await e.reply(`📝 Saved as note ${u(e).length}.`,{title:"Notes"})})};
